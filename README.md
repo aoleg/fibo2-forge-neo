@@ -4,7 +4,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.2-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.3-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -30,6 +30,10 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 ---
 
 ## 🆕 What's New
+
+### v0.3.3 - Snapback Support
+
+- With the stand-alone **Snapback** extension installed, an img2img edit of one picture gets what it did not change put back from the original, pixel for pixel - see [Editing with Edit Turbo](#%EF%B8%8F-editing-with-edit-turbo)
 
 ### v0.3.2 - Auto RoPE Scale by Default
 
@@ -107,6 +111,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - Each extra picture is used at about 1 megapixel, as upstream does, so it costs time: on an RTX 2070 (8 GB) an edit with two pictures took about 10 minutes, against 40 seconds with one
 - A JSON prompt can carry the instruction too: `{"edit_instruction": "...", "short_description": "...", ...}`
 - Turn editing off under **Settings → Extensions → FIBO 2 → [FIBO 2] Enable Reference** for plain image-to-image
+- With the stand-alone **Snapback** extension installed, an img2img edit of one picture gets the pixels it did not change put back from the original after the edit, so a chain of edits does not drift. It applies when Width and Height are multiples of 16 and no ImageStitch pictures are added; Inpaint, ImageStitch edits and txt2img are left as generated
 - Edit Turbo also makes pictures from text alone, in 4 steps without CFG
 
 ### 🖌️ Masked Edits

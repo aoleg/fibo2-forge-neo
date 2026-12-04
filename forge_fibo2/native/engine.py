@@ -129,6 +129,13 @@ class Fibo2Engine(ForgeDiffusionEngine):
         if scale != 1.0:
             print(f"[FIBO 2] RoPE scale {scale:.2f} for {width}x{height}")
 
+    def snapback_info(self, p, image):
+        """For the stand-alone Snapback extension: whether the picture just made is an edit, and what to restore it
+        from (snapback.edit_info); None when it is not."""
+        from . import snapback
+
+        return snapback.edit_info(p, image)
+
     @torch.inference_mode()
     def get_prompt_lengths_on_ui(self, prompt: str) -> tuple[int, int]:
         token_count = self.text_engine_fibo2.tokenize(prompt)

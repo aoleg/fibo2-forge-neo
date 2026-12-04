@@ -32,17 +32,7 @@ if ENABLED:
     from modules import scripts
 
     from forge_fibo2.native import caption, masking, settings
-
-    def stitched(p):
-        """The pictures ImageStitch adds to p, as PIL images; none when it is off."""
-        for script in getattr(p.scripts, "alwayson_scripts", None) or ():
-            if script.title() == "ImageStitch Integrated":
-                try:
-                    enable, references, *_ = p.script_args[script.args_from:script.args_to]
-                    return script.extract_images(references) if enable and references else []
-                except Exception:  # arguments not shaped as its UI makes them
-                    return []
-        return []
+    from forge_fibo2.native.snapback import stitched
 
     class Fibo2MaskedEdit(scripts.Script):
         """No UI: hands the result's size and img2img's inpaint mask, as Forge prepared it for the picture, to the
