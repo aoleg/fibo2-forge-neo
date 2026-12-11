@@ -1,12 +1,15 @@
 # FIBO 2 support for Forge Neo
-# A "fibo2" UI preset, added at runtime: PresetArch gains a member and the preset's options are registered through
-# Forge Neo's own presets.register, so they match every other preset. Same mechanism as the FLUX 3 extension.
+# A "FIBO 2" UI preset (architecture "fibo2"), added at runtime. Forge Neo since its presets rewrite (2026-12-11)
+# takes an extension's preset through presets.register_arch, which has to run again before every UI build (Forge
+# Neo clears the registrations first), so it goes in an on_ui_settings callback. An older Forge Neo keeps one
+# PresetArch member per preset and builds its options through presets.register, as the FLUX 3 extension does.
 
 from enum import Enum
 
 from modules_forge import presets
 
 PRESET = "fibo2"
+NAME = "FIBO 2"
 
 # Dev's settings in Bria's model card: 50 steps at CFG 5, Euler with the Simple schedule (the reference pipeline's
 # sigmas). Edit Turbo, and Dev with the turbo LoRA, want 4 steps at CFG 1, set by hand
@@ -14,6 +17,20 @@ SAMPLER = "Euler"
 SCHEDULER = "Simple"
 STEPS = 50
 CFG = 5.0
+
+
+def preset_dict() -> dict:
+    """The preset in Forge Neo's JSON shape: a width or height of 0 leaves the page's size as it is."""
+    t2i = {"sampler": SAMPLER, "scheduler": SCHEDULER, "step": STEPS, "cfg": CFG, "width": 0, "height": 0, "batch_size": 1}
+    hr = {**t2i, "sampler": "Use same sampler", "scheduler": "Use same scheduler"}
+    return {"name": NAME, "arch": PRESET, "t2i": t2i, "hr": hr, "i2i": dict(t2i)}
+
+
+def _register_arch(*args, **kwargs) -> None:
+    try:
+        presets.register_arch(PRESET, preset_dict())
+    except ValueError:
+        pass  # already registered for this UI build
 
 
 def _add_enum_member(enum_cls: type[Enum], name: str) -> Enum:
@@ -41,7 +58,7 @@ def _is_preset_option(key: str) -> bool:
     return key.startswith(f"{PRESET}_") or key.endswith(f"_{PRESET}")
 
 
-def register() -> None:
+def _register_legacy() -> None:
     arch = _add_enum_member(presets.PresetArch, PRESET)
 
     presets.SAMPLERS[arch] = SAMPLER
@@ -56,3 +73,13 @@ def register() -> None:
     for key, info in templates.items():
         if _is_preset_option(key) and key not in shared.opts.data_labels:
             shared.opts.add_option(key, info)
+
+
+def register() -> None:
+    """Call on every load of the extension's script: Reload UI drops the callbacks registered before it."""
+    if hasattr(presets, "register_arch"):
+        from modules import script_callbacks
+
+        script_callbacks.on_ui_settings(_register_arch)
+    else:
+        _register_legacy()

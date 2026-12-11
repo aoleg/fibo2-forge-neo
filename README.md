@@ -4,7 +4,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.3-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.4-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -30,6 +30,11 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 ---
 
 ## 🆕 What's New
+
+### v0.3.4 - Forge Neo's New Presets
+
+- Works with Forge Neo's new preset system (December 2026), which disabled the extension: the UI preset is now called **FIBO 2**, and you change its values in **Settings → Preset Editor**. An older Forge Neo keeps the **fibo2** preset and its Settings page
+- Reload UI no longer makes the extension think that Forge Neo supports FIBO 2 by itself
 
 ### v0.3.3 - Snapback Support
 
@@ -62,7 +67,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - **Text that renders** - each `text_render` entry is shown to the text encoder as a picture of its words, accents included, as upstream does
 - **Editing in img2img** - Edit Turbo changes the img2img picture following your instruction; ImageStitch adds more pictures, Inpaint limits the change to a painted area
 - **Upstream's schedule** - the shift follows the picture's size, as Bria's pipeline sets it
-- **fibo2** UI preset - Dev's settings, ready to generate
+- **FIBO 2** UI preset - Dev's settings, ready to generate
 
 ---
 
@@ -168,7 +173,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
    GGUF checkpoints load too, in the same folder: [vantagewithai](https://huggingface.co/vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF) (Dev and Edit Turbo) or [Abiray](https://huggingface.co/Abiray/Fibo-2.0-edit-turbo-GGUF) (Edit Turbo). Q4_K_M is about 5-6 GB instead of 8.4 GB.
 
 6. Restart Forge Neo, so the new text encoder shows up in the list
-7. Pick the **fibo2** UI preset, the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
+7. Pick the **FIBO 2** UI preset, the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
 
 > [!Note]
 > Tested with the INT8 files of Dev and Edit Turbo, Abiray's Edit Turbo Q4_K_M GGUF and vantagewithai's Dev Q4_K_M GGUF, on an RTX 2070 (8 GB), Forge Neo 2.31: text-to-image at 1024x1024 and 1424x800, text rendering with accents, edits of one picture, of two (ImageStitch) and of a painted area (Inpaint), and the turbo LoRA with Dev in INT8 and in GGUF. The BF16 files have not been tested yet. The fused kernels of v0.2.0 match the previous path in the CPU tests; their live check on a bf16-capable card is pending.
@@ -182,7 +187,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 | Dev | Euler | Simple | 50 | 5 |
 | Edit Turbo | Euler | Simple | 4 | 1 |
 
-The **fibo2** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values on the **FIBO2** page of **Settings**, and it keeps yours.
+The **FIBO 2** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in **Settings → Preset Editor** (on a Forge Neo before December 2026, the **FIBO2** page of **Settings**), and it keeps yours.
 
 The shift follows the picture's size, as in Bria's pipeline: 1.15 at 1024x1024, more for bigger pictures, less for smaller ones - there is no Shift slider to set. FIBO 2.0 was trained at about 1 megapixel: 1024x1024, 1424x800, 800x1424... Use sides that are a multiple of 16.
 
