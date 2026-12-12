@@ -32,13 +32,14 @@ if ENABLED:
     from modules import scripts
 
     from forge_fibo2.native import caption, masking, settings
+    from forge_fibo2.native.shift import pass_size
     from forge_fibo2.native.snapback import stitched
 
     class Fibo2MaskedEdit(scripts.Script):
         """No UI: hands the result's size and img2img's inpaint mask, as Forge prepared it for the picture, to the
         FIBO 2 engine, which crops the picture to edit to that size and greys the masked region out (masking.py);
         says in the console when the size does not suit an edit. In txt2img, a single ImageStitch picture sets the
-        result's size."""
+        result's size. Before every sampling pass, it hands the pass's size to the engine as well."""
 
         def title(self):
             return "FIBO 2 masked edit"
@@ -70,8 +71,13 @@ if ENABLED:
                 p.width, p.height = better
 
         def process_before_every_sampling(self, p, *args, **kwargs):
-            # Forge sets the pass's size on the engine (set_shift, so the RoPE scale too) just before this, for the
-            # first pass and for Hires fix; a scale other than 1 goes in the infotext, so A/B pictures say which
+            # the pass's size goes to the engine (set_size: the time shift and the RoPE scale), for the first pass
+            # and for Hires fix; Forge Neo stopped passing it to set_shift on 2026-12-13. A scale other than 1 goes
+            # in the infotext, so A/B pictures say which
+            if getattr(p.sd_model, "is_fibo2", False):
+                size = pass_size(p, kwargs.get("x"))
+                if size is not None:
+                    p.sd_model.set_size(*size)
             scale = getattr(p.sd_model, "fibo2_rope_scale", 1.0) if getattr(p.sd_model, "is_fibo2", False) else 1.0
             key = "FIBO 2 Hires RoPE scale" if getattr(p, "is_hr_pass", False) else "FIBO 2 RoPE scale"
             if scale != 1.0:

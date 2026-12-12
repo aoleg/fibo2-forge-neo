@@ -114,10 +114,29 @@ class Fibo2Engine(ForgeDiffusionEngine):
         with posterior_mean():
             return ForgeDiffusionEngine.encode_first_stage(self, x).cpu()
 
-    def set_shift(self, shift: float = None, width: int = 1024, height: int = 1024, *args, **kwargs):
-        # Forge calls this before every sampling pass (hires fix too) with its size; Forge's Qwen-Image 2.1 engine
-        # sets its shift from the size the same way. No Shift slider: FIBO 2's shift is the reference pipeline's,
-        # from the size (shift.py)
+    def set_shift(self, shift: float = None, width: int = None, height: int = None, *args, **kwargs):
+        # Forge calls this before every sampling pass, Hires fix too. Until 2026-12-13 it passed the pass's size; now
+        # it passes the Shift slider's value only, and the FIBO 2 script hands the size over just before the pass
+        # samples (set_size). Both ways are taken, so either Forge Neo works. The slider's value is not used: FIBO
+        # 2's shift is the reference pipeline's, from the size (shift.py). Returns None, so the infotext has no Shift.
+        self.fibo2_pass_size = None
+        if width and height:
+            self.set_size(width, height)
+        else:
+            # the last pass's size until the script says, quietly: the console names the size the pass runs at
+            self._apply_size(*getattr(self, "fibo2_last_size", (1024, 1024)), announce=False)
+
+    def set_size(self, width: int, height: int):
+        """The size of the sampling pass about to run: the time shift and the RoPE scale follow it. A second call with
+        the same size in one pass changes nothing."""
+        width, height = int(width), int(height)
+        if getattr(self, "fibo2_pass_size", None) == (width, height):
+            return
+        self.fibo2_pass_size = (width, height)
+        self._apply_size(width, height, announce=True)
+
+    def _apply_size(self, width: int, height: int, announce: bool):
+        self.fibo2_last_size = (width, height)
         mu = shift_of(width, height)
         self.forge_objects.unet.model.predictor.set_parameters(shift=mu)
         memory_management.logger.debug(f"[FIBO 2] shift {mu:.4f} for {width}x{height}")
@@ -126,7 +145,7 @@ class Fibo2Engine(ForgeDiffusionEngine):
         scale = settings.rope_scale(width, height)
         self.forge_objects.unet.model.diffusion_model.rope_scale = scale
         self.fibo2_rope_scale = scale
-        if scale != 1.0:
+        if announce and scale != 1.0:
             print(f"[FIBO 2] RoPE scale {scale:.2f} for {width}x{height}")
 
     def snapback_info(self, p, image):
