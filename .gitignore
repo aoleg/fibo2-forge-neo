@@ -27,3 +27,6 @@ docs/
 
 # Test packages
 dist/
+
+# Tests stay local
+/tests/
