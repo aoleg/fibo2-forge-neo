@@ -1,17 +1,24 @@
+<p align="center">
+  <img src=".github/banner.jpg" alt="FIBO 2.0 for Forge Neo banner"/>
+</p>
+
 # 🖼️ FIBO 2 for Forge Neo
 
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.5-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
+[![Version](https://img.shields.io/badge/Version-0.6.1-brightgreen)](https://github.com/eduardoabreu81/fibo2-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
 Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)** by Bria inside Forge Neo, using the checkpoint, preset and Generate button you already know - text-to-image from a structured JSON caption or plain text, and image editing with Edit Turbo in img2img.
+
+📖 The **[Wiki](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki)** shows every feature with real pictures, how each was made and how long it took, and what works best.
 
 > [!Important]
 > This extension requires an up-to-date **Forge Neo** (the `neo` branch). On an older version it stays disabled and tells you so in the console - Forge Neo itself keeps working as usual. If your Forge Neo learns FIBO 2.0 by itself, the extension steps aside and says so.
@@ -22,56 +29,32 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
 - [What's New](#-whats-new)
 - [Features](#-features)
+- [reForge](#-reforge)
 - [Installation](#-installation)
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Tips](#-tips)
 - [Credits](#-credits)
+- [Wiki](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki) - pictures, timings and tips
 
 ---
 
 ## 🆕 What's New
 
-### v0.3.5 - Shift and RoPE Scale at Every Size Again
+### v0.6.1 - Shift and RoPE Scale at Every Size Again
 
 - Forge Neo (December 13, 2026) stopped telling the model the size of the picture, so the shift and the Auto RoPE scale were those of 1024x1024 at every size, Hires fix included. The extension now reads the size itself before each pass; with an older Forge Neo it works as before
-
-### v0.3.4 - Forge Neo's New Presets
-
-- Works with Forge Neo's new preset system (December 2026), which disabled the extension: the UI preset is now called **FIBO 2**, and you change its values in **Settings → Preset Editor**. An older Forge Neo keeps the **fibo2** preset and its Settings page
 - Reload UI no longer makes the extension think that Forge Neo supports FIBO 2 by itself
-
-### v0.3.3 - Snapback Support
-
 - With the stand-alone **[Snapback](https://github.com/aoleg/sd-forge-neo-Snapback)** extension installed, an img2img edit of one picture gets what it did not change put back from the original, pixel for pixel - see [Editing with Edit Turbo](#%EF%B8%8F-editing-with-edit-turbo)
 
-### v0.3.2 - Auto RoPE Scale by Default
+### v0.6.0 - Masked Edits And New Shapes On reForge
 
-- **[FIBO 2] RoPE scale: Auto** is now on by default: pictures above 1 MP keep the framing of 1 MP; turn it off to use the slider
+- **Masked edits on reForge** - in img2img Inpaint, paint the area, write the change and set Denoising strength to 1: the img2img picture is the one edited, with the painted area greyed out for the model, as on Forge Neo
+- **New shapes on reForge** - in txt2img, a reference picture with other proportions than the size sliders is fitted inside and the model draws the sides; in img2img, **Resize and fill** gets its sides redrawn instead of stretched
+- **Text pictures from the middle of the generation, on reForge** - as on Forge Neo, drawn with Bria's fonts, so accented words such as CAFÉ COM LEITE come out right
+- **No "not verified" notice on reForge** - reForge lists the extension among its verified third-party scripts, so the "is not verified with third-party scripts" notice it writes on every generation of other families no longer names it
+- **Forge Neo unchanged** - the same pictures as v0.5.0, pixel for pixel
 
-### v0.3.1 - RoPE Scale Calibrated
-
-- **Auto** now keeps the framing of 1 MP: the square root of 1 MP over the picture's area, never below 0.8 (0.8 from about 1.56 MP up), as tested at 2.2 and 4 MP
-- **[FIBO 2] RoPE scale** slider now runs from 0.7 to 1; 0.6 smears and merges detail at any size
-
-### v0.3.0 - Large Pictures
-
-- **[FIBO 2] RoPE scale** - ComfyUI's ScaleROPE for pictures well above 1 MP, which otherwise turn into a wider scene with smaller subjects; **Auto** sets it from each pass's size - see [Large Pictures](#-large-pictures-rope-scale)
-- **Settings moved** - every FIBO 2 setting is now under **Settings → Extensions → FIBO 2**; saved values carry over
-- **Repeatable edits** - the picture to edit is encoded to the VAE's mean, as ComfyUI does, so the same picture gives the same edit every time
-
-### v0.2.0 - Fused Kernels
-
-- **Faster steps** - the DiT runs on comfy-kitchen's fused kernels, as ComfyUI does for FIBO 2.0: norms, RoPE and gated residuals in single passes, and SwiGLU folded into the INT8 GEMM - see [Fused Kernels](#-fused-kernels)
-- **[FIBO 2] Fused kernels** setting - off runs the previous path, for comparisons
-
-### v0.1.0 - First Release
-
-- **FIBO 2.0 in Forge Neo** - Bria's Dev and Edit Turbo models, with their Qwen3-VL 4B text encoder, in INT8 or GGUF
-- **Structured captions** - Bria's JSON captions (VGL), cleaned as in training, or plain text; things go where the caption says
-- **Text that renders** - each `text_render` entry is shown to the text encoder as a picture of its words, accents included, as upstream does
-- **Editing in img2img** - Edit Turbo changes the img2img picture following your instruction; ImageStitch adds more pictures, Inpaint limits the change to a painted area
-- **Upstream's schedule** - the shift follows the picture's size, as Bria's pipeline sets it
-- **FIBO 2** UI preset - Dev's settings, ready to generate
+Full version history: [Changelog](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki/Changelog) on the wiki.
 
 ---
 
@@ -115,12 +98,12 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
 - Put the picture in img2img, write what to change (`Add a red knitted scarf around the neck of the fox`) and set **Denoising strength** to 1 - everything you did not ask to change stays as it was
 - Adding, removing and swapping things works best; changing the light of the whole scene (day to night) barely changes it
-- Or in txt2img: add the picture through ImageStitch; with a single picture the result comes out at about 1 megapixel in its proportions, whatever the size sliders say, as Wan2GP does (the console says which size it used). Turn this off under **Settings → Extensions → FIBO 2 → [FIBO 2] Reference Sets the Size** to keep the sliders' size
+- Or in txt2img: add the picture through ImageStitch; with a single picture the result comes out at about 1 megapixel in its proportions, as Wan2GP does (the console says which size it used). If the size sliders have other proportions, such as 16:9 for a portrait, the result keeps the sliders' size and the model fills in the sides - see [Changing the Shape](#-changing-the-shape). Turn both off under **Settings → Extensions → FIBO 2 → [FIBO 2] Reference Sets the Size** to keep the sliders' size with the picture cropped to it
 - More pictures through ImageStitch: the img2img picture is `<image_1>`, the ones you add are `<image_2>`, `<image_3>`... - for example `Put the sleeping fox from <image_1> on the sidewalk in front of the bakery in <image_2>`
 - Each extra picture is used at about 1 megapixel, as upstream does, so it costs time: on an RTX 2070 (8 GB) an edit with two pictures took about 10 minutes, against 40 seconds with one
 - A JSON prompt can carry the instruction too: `{"edit_instruction": "...", "short_description": "...", ...}`
 - Turn editing off under **Settings → Extensions → FIBO 2 → [FIBO 2] Enable Reference** for plain image-to-image
-- With the stand-alone **[Snapback](https://github.com/aoleg/sd-forge-neo-Snapback)** extension installed, an img2img edit of one picture gets the pixels it did not change put back from the original after the edit, so a chain of edits does not drift. It applies when Width and Height are multiples of 16 and no ImageStitch pictures are added; Inpaint, ImageStitch edits and txt2img are left as generated
+- With the stand-alone **[Snapback](https://github.com/aoleg/sd-forge-neo-Snapback)** extension installed (Forge Neo), an img2img edit of one picture gets the pixels it did not change put back from the original after the edit, so a chain of edits does not drift. It applies when Width and Height are multiples of 16 and no ImageStitch pictures are added; Inpaint, ImageStitch edits and txt2img are left as generated
 - Edit Turbo also makes pictures from text alone, in 4 steps without CFG
 
 ### 🖌️ Masked Edits
@@ -130,11 +113,27 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 - Change only part of the picture with **Inpaint**: paint the area, write the change (`Change her trench coat to a bright red wool coat`) and set Denoising strength to 1
 - The painted area is greyed out for the model, as in Bria's pipeline, and the rest of the picture stays as it was
 
+### 🧩 Changing the Shape
+
+<p align="center"><img src=".github/images/new-shape.jpg" alt="A portrait of a red-haired woman in a mustard sweater on a cobblestone street, and the same picture made 16:9, with more of the street and the shops drawn on both sides" width="720"></p>
+
+- Give a picture another shape, such as a portrait made landscape: the picture keeps its place in the middle, the model draws the rest of the scene around it, and the person stays the same
+- In txt2img: add the picture through ImageStitch and set the size sliders to the new shape (1424x800 for 16:9)
+- In img2img: pick **Resize and fill** and set the new size; the sides it would fill with stretched edges are drawn by the model instead
+- Say what to draw: `Extend the scene into the grey areas on both sides, continuing the cobblestone street and the old shop fronts. Keep the woman exactly as she is.`
+- With Inpaint, the painted area and the sides change together; put the extension first in the prompt (`Extend the scene into the grey areas on both sides, and make her sweater dark green`), as with the other order Edit Turbo can leave one side grey
+- Works with Dev too; Edit Turbo takes about 40 seconds on an RTX 2070 (8 GB)
+
 ### ⚡ Turbo LoRA
 
 - Comfy-Org's turbo LoRA turns Dev into a 4-step model: download `fibo_2.0_turbo_lora_avg_rank_270_bf16` from the `loras` folder of [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), put it in `models/Lora` and add it to the prompt, for example `<lora:fibo_2.0_turbo_lora_avg_rank_270_bf16:1>`
 - Set **Steps** to 4 and **CFG** to 1, as for Edit Turbo
 - With the same seed, Dev with the LoRA gives nearly the same picture as Edit Turbo
+
+### 🧩 Other LoRAs
+
+- LoRAs made with diffusers / PEFT trainers load too, including those that train the attention layers under their diffusers names (`to_q`, `to_k`, `to_v`, `to_out.0`) - for example [ForceEdit](https://huggingface.co/ming0531/ForceEdit) for Edit Turbo, which keeps more of the original picture in an edit
+- Put them in `models/Lora` and add them to the prompt as usual, for example `<lora:forceedit_fibo_20_edit_turbo:1>`
 
 ### ⚡ Fused Kernels
 
@@ -160,9 +159,22 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
 ---
 
+## 🔁 reForge
+
+The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** (Panchovix, Gradio 6), which loads FIBO 2 itself on ComfyUI's code. There the extension adds only what reForge lacks, without changing any reForge file:
+
+- Structured captions, the null caption and text rendering already work there (ComfyUI's FIBO 2 tokenizer does them)
+- **Editing** - reForge's own **Reference images** field (up to three), sized as upstream sizes them, inside the edit JSON
+- **JSON captions** survive sd-dynamic-prompts
+- **Masked edits** - put the picture in img2img **Inpaint**, paint the area, write the change and set Denoising strength to 1, as on Forge Neo: the extension makes the img2img picture the picture to edit and greys the painted area out for the model. Leave **Reference images** empty; pictures you add there come after it (`<image_2>`...), and with more than one picture nothing is greyed out, as upstream. Without a painted area img2img stays reForge's plain image-to-image
+- **Changing the shape** - in txt2img, one picture in **Reference images** with the size sliders set to other proportions (1424x800 for 16:9 from a portrait): the picture keeps its place in the middle and the model draws the sides. In img2img, **Resize and fill** with the new size: the sides it would fill with stretched edges are drawn by the model instead
+- **Text rendering** - the text encoder sees the pictures of the `text_render` texts only from the middle of the generation on, as Bria's pipeline does, and accented letters are drawn with Bria's training fonts, as on Forge Neo
+
+---
+
 ## 📦 Installation
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Go to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/fibo2-forge-neo`
 4. Click **Install** and restart the WebUI
@@ -176,11 +188,13 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 
    GGUF checkpoints load too, in the same folder: [vantagewithai](https://huggingface.co/vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF) (Dev and Edit Turbo) or [Abiray](https://huggingface.co/Abiray/Fibo-2.0-edit-turbo-GGUF) (Edit Turbo). Q4_K_M is about 5-6 GB instead of 8.4 GB.
 
+   **W4A8** checkpoints, 4.9 GB, also go in the same folder: [eduardoabreu81/fibo-2.0-w4a8](https://huggingface.co/eduardoabreu81/fibo-2.0-w4a8) (Edit Turbo, and Dev not tested yet). They need v0.3.4 or newer, and run at full speed on RTX 30 series cards or newer; on older cards text-to-image is as fast as INT8, but edits take about twice as long.
+
 6. Restart Forge Neo, so the new text encoder shows up in the list
-7. Pick the **FIBO 2** UI preset, the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
+7. Pick the **FIBO 2.0** UI preset (**fibo2** on an older Forge Neo), the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
 
 > [!Note]
-> Tested with the INT8 files of Dev and Edit Turbo, Abiray's Edit Turbo Q4_K_M GGUF and vantagewithai's Dev Q4_K_M GGUF, on an RTX 2070 (8 GB), Forge Neo 2.31: text-to-image at 1024x1024 and 1424x800, text rendering with accents, edits of one picture, of two (ImageStitch) and of a painted area (Inpaint), and the turbo LoRA with Dev in INT8 and in GGUF. The BF16 files have not been tested yet. The fused kernels of v0.2.0 match the previous path in the CPU tests; their live check on a bf16-capable card is pending.
+> Tested with the INT8 files of Dev and Edit Turbo, Abiray's Edit Turbo Q4_K_M GGUF and vantagewithai's Dev Q4_K_M GGUF, on an RTX 2070 (8 GB), Forge Neo 2.31: text-to-image at 1024x1024 and 1424x800, text rendering with accents, edits of one picture, of two (ImageStitch) and of a painted area (Inpaint), and the turbo LoRA with Dev in INT8 and in GGUF. The W4A8 Edit Turbo was tested on the same card with Forge Neo 2.33.1: text-to-image, an edit and a VGL caption. The BF16 Edit Turbo and the fused kernels of v0.2.0 ran on an AMD Radeon RX 7600M XT (8 GB, ROCm); on an NVIDIA card that computes in bf16 they have not been tested yet.
 
 ---
 
@@ -191,7 +205,7 @@ Generate and edit with **[FIBO 2.0](https://huggingface.co/briaai/Fibo-2.0-dev)*
 | Dev | Euler | Simple | 50 | 5 |
 | Edit Turbo | Euler | Simple | 4 | 1 |
 
-The **FIBO 2** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in **Settings → Preset Editor** (on a Forge Neo before December 2026, the **FIBO2** page of **Settings**), and it keeps yours.
+The **FIBO 2.0** preset sets Dev's values; for Edit Turbo, or Dev with the turbo LoRA, set 4 steps and CFG 1 - or change the preset's values in Forge's **Preset Editor** (on the **FIBO2** page of **Settings** on an older Forge Neo), and it keeps yours.
 
 The shift follows the picture's size, as in Bria's pipeline: 1.15 at 1024x1024, more for bigger pictures, less for smaller ones - there is no Shift slider to set. FIBO 2.0 was trained at about 1 megapixel: 1024x1024, 1424x800, 800x1424... Use sides that are a multiple of 16.
 
@@ -201,7 +215,7 @@ The shift follows the picture's size, as in Bria's pipeline: 1.15 at 1024x1024, 
 
 - Long, detailed captions are what the model knows best; a language model can turn a sentence into a VGL caption
 - FIBO 2.0 does not know characters by name - "Hatsune Miku" gives an unrelated girl with the name written on the screens - but describe her (long turquoise twin tails, grey top with a turquoise tie, headset microphone...) and she comes out right
-- For edits, use **Crop and resize** in img2img and set its size to about 1 megapixel in the picture's proportions (1024x1024 for a square picture, 1216x896 for a 4:3 one); at other sizes edits can zoom in on what changes or lose detail, and the console says which size to use
+- For edits, use **Crop and resize** in img2img and set its size to about 1 megapixel in the picture's proportions (1024x1024 for a square picture, 1216x896 for a 4:3 one); at other sizes edits can zoom in on what changes or lose detail, and the console says which size to use. For a new shape, use **Resize and fill** instead
 - New text encoder files appear in the list after a restart of Forge Neo
 - Before uninstalling, switch the UI preset to another one
 
@@ -230,6 +244,8 @@ AGPL-3.0 - see [LICENSE](LICENSE)
 
 Made with ❤️ for the Stable Diffusion community
 
-**[Report Bug](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[Request Feature](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[☕ Ko-fi](https://ko-fi.com/eduardoabreu81)**
+**[Wiki](https://github.com/eduardoabreu81/fibo2-forge-neo/wiki)** • **[Report Bug](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[Request Feature](https://github.com/eduardoabreu81/fibo2-forge-neo/issues)** • **[☕ Ko-fi](https://ko-fi.com/eduardoabreu81)**
+
+<sub>More Forge Neo extensions at <a href="https://eduardoabreu81.github.io/">eduardoabreu81.github.io</a></sub>
 
 </div>

@@ -104,21 +104,9 @@ def _hook_references() -> None:
     dynamic_args.can_reference = classmethod(can_reference)
 
 
-def _register_presets() -> None:
-    try:
-        from . import presets
-
-        presets.register()
-    except Exception as e:
-        # the model still works: Euler, Simple, 30 steps at CFG 5 (Dev) or 4 at CFG 1 (Edit Turbo) by hand
-        logger.warning(f"[FIBO 2] could not add the FIBO 2 UI preset: {e}")
-
-
 def apply() -> None:
     global _applied
     if _applied:
-        # Reload UI runs the script again after dropping every callback, the preset's among them
-        _register_presets()
         return
 
     _hook_detection()
@@ -140,7 +128,13 @@ def apply() -> None:
     from . import lora
 
     lora.install()
-    _register_presets()
+    try:
+        from . import presets
+
+        presets.register()
+    except Exception as e:
+        # the model still works: Euler, Simple, 50 steps at CFG 5 (Dev) or 4 at CFG 1 (Edit Turbo) by hand
+        logger.warning(f"[FIBO 2] could not add the fibo2 UI preset: {e}")
 
     _applied = True
     print(f"[FIBO 2] native backend enabled (torch {torch.__version__})")

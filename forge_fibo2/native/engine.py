@@ -10,14 +10,14 @@
 import contextlib
 
 import torch
-from backend import memory_management
+from backend import attention, memory_management
 from backend.args import dynamic_args
 from backend.diffusion_engine.base import ForgeDiffusionEngine, ForgeObjects
 from backend.patcher.clip import CLIP
 from backend.patcher.unet import UnetPatcher
 from backend.patcher.vae import VAE
 
-from . import caption, lora, masking, settings
+from . import caption, lora, masking, memory, settings
 from .model import TEXT_ENCODER, Fibo2
 from .shift import dynamic_shift as shift_of
 from .text_engine import Fibo2TextEngine
@@ -60,6 +60,13 @@ class Fibo2Engine(ForgeDiffusionEngine):
 
         unet = UnetPatcher.from_model(model=huggingface_components["transformer"], diffusers_scheduler=None,
                                       k_predictor=self._get_predictor(), config=estimated_config)
+        # the memory Forge keeps free for a sampling pass, as ComfyUI sizes it: an edit's reference latents count,
+        # and a quantized checkpoint's elements at the inference dtype's size (memory.py)
+        kmodel = unet.model
+        kmodel.memory_required = memory.with_references(
+            kmodel.memory_required, lambda: dynamic_args.ref_latents,
+            lambda: memory.element_scale(dynamic_args.ops, attention.attention_function is attention.attention_basic,
+                                         memory_management.dtype_size(kmodel.computation_dtype)))
 
         self.text_engine_fibo2 = Fibo2TextEngine(text_encoder=getattr(clip.cond_stage_model, TEXT_ENCODER),
                                                  tokenizer=getattr(clip.tokenizer, TEXT_ENCODER))
@@ -73,8 +80,9 @@ class Fibo2Engine(ForgeDiffusionEngine):
                 setattr(dynamic_args, flag, False)
         self.is_fibo2 = True
         # the result's (width, height), set by the extension's script (scripts/fibo2.py) as each generation starts:
-        # a single image to edit is cropped to it, as upstream does
+        # a single image to edit is cropped to it, as upstream does, or with fibo2_fill fitted inside it on grey
         self.fibo2_output_size = None
+        self.fibo2_fill = False
         # Forge's LoRA extension is imported by now, whatever the extensions' load order was
         lora.ensure_installed()
 
@@ -96,7 +104,7 @@ class Fibo2Engine(ForgeDiffusionEngine):
             dynamic_args.ref_latents.clear()
             return self.text_engine_fibo2(prompt)
 
-        images = caption.edit_images(images, *(self.fibo2_output_size or (None, None)))
+        images = caption.edit_images(images, *(self.fibo2_output_size or (None, None)), fill=self.fibo2_fill)
         mask = masking.current()
         if mask is not None and len(images) == 1:
             # a masked edit: as upstream, of one picture only, its masked region greyed out for Qwen3-VL and the VAE
@@ -118,13 +126,17 @@ class Fibo2Engine(ForgeDiffusionEngine):
         # Forge calls this before every sampling pass, Hires fix too. Until 2026-12-13 it passed the pass's size; now
         # it passes the Shift slider's value only, and the FIBO 2 script hands the size over just before the pass
         # samples (set_size). Both ways are taken, so either Forge Neo works. The slider's value is not used: FIBO
-        # 2's shift is the reference pipeline's, from the size (shift.py). Returns None, so the infotext has no Shift.
+        # 2's shift is the reference pipeline's, from the size (shift.py).
         self.fibo2_pass_size = None
         if width and height:
             self.set_size(width, height)
         else:
             # the last pass's size until the script says, quietly: the console names the size the pass runs at
             self._apply_size(*getattr(self, "fibo2_last_size", (1024, 1024)), announce=False)
+        # what a newer Forge Neo writes as Shift / Hires Shift in the infotext, as its base set_shift returns it: None
+        # without use_shift, which this engine leaves off (no Shift slider), so the infotext has no Shift, as with an
+        # older Forge Neo (a RoPE scale other than 1 goes in it: scripts/fibo2.py)
+        return self.fibo2_shift if self.use_shift else None
 
     def set_size(self, width: int, height: int):
         """The size of the sampling pass about to run: the time shift and the RoPE scale follow it. A second call with
@@ -139,6 +151,7 @@ class Fibo2Engine(ForgeDiffusionEngine):
         self.fibo2_last_size = (width, height)
         mu = shift_of(width, height)
         self.forge_objects.unet.model.predictor.set_parameters(shift=mu)
+        self.fibo2_shift = mu
         memory_management.logger.debug(f"[FIBO 2] shift {mu:.4f} for {width}x{height}")
         # the RoPE scale follows the same size, so a Hires fix pass gets its own (rope.py); on the DiT itself, which
         # every clone of the UNet patcher shares, as the predictor's shift is

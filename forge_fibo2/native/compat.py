@@ -5,7 +5,8 @@
 import importlib
 import inspect
 
-# what the backend imports or patches, by module; an older Forge Neo misses some of these
+# what the backend imports or patches, by module; an older Forge Neo misses some of these. The UI preset is not here:
+# presets.py adapts to either preset system of Forge Neo, and without one the model still works
 REQUIRED = {
     "backend.args": ("dynamic_args",),
     "backend.attention": ("attention_function",),
@@ -22,7 +23,6 @@ REQUIRED = {
     "backend.sampling.condition": ("ConditionCrossAttn",),
     "backend.text_processing._comfy": ("SDClipModel", "SDTokenizer", "INF"),
     "backend.text_processing.emphasis": ("EmphasisNone", "uses_emphasis"),
-    "modules_forge.presets": ("PresetArch",),
     "huggingface_guess.detection": ("detect_unet_config",),
     "huggingface_guess.model_list": ("models", "BASE", "ModelType"),
     "huggingface_guess.latent": ("Flux2",),
@@ -32,10 +32,6 @@ REQUIRED = {
 # vision tower) through theirs
 LOADER_BRANCHES = ("Krea2Transformer2DModel", "AutoencoderKLFlux2", "Qwen3VLModel")
 IMAGE_MODEL = "fibo2"
-
-# the UI preset goes in through presets.register_arch (Forge Neo since its presets rewrite) or, in an older Forge Neo,
-# through these
-LEGACY_PRESETS = ("SAMPLERS", "SCHEDULERS", "STEPS", "CFG", "register")
 
 
 def native_support() -> str | None:
@@ -70,13 +66,6 @@ def check() -> list[str]:
         missing = [n for n in ("can_reference", "is_referencing", "ref_latents") if not hasattr(dynamic_args, n)]
         if missing:
             problems.append(f"backend.args.dynamic_args is missing {', '.join(missing)}")
-
-        from modules_forge import presets
-
-        if not hasattr(presets, "register_arch"):
-            missing = [n for n in LEGACY_PRESETS if not hasattr(presets, n)]
-            if missing:
-                problems.append(f"modules_forge.presets has neither register_arch nor {', '.join(missing)}")
 
         from huggingface_guess.model_list import ModelType
 

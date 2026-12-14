@@ -7,9 +7,10 @@
 # size, and caption.edit_images hands a single picture to the model at that size, so the edit lines up with it pixel
 # for pixel. Not one: inpainting (Forge pastes the original back by the mask itself), an edit with ImageStitch
 # pictures (each goes to its own trained size), a size whose sides are not multiples of 16 (the picture is cropped
-# and scaled to them, so it no longer lines up), and plain image-to-image ("[FIBO 2] Enable Reference" off).
+# and scaled to them, so it no longer lines up), a masked edit (inpainting, or "Resize and fill" sides the model
+# draws anew: masking.py), and plain image-to-image ("[FIBO 2] Enable Reference" off).
 
-from . import settings
+from . import masking, settings
 
 # the layout of the answer, the preset Snapback picks for this model, and the side the picture is cropped to
 INFO_VERSION = 1
@@ -56,7 +57,7 @@ def edit_info(p, image):
     model saw it at ("seen_size", the result's own), the preset ("preset") and the layout version ("version")."""
     if not settings.references_enabled():
         return None
-    if getattr(p, "image_mask", None) is not None:
+    if getattr(p, "image_mask", None) is not None or masking.current() is not None:
         return None
     if any(side % MULTIPLE for side in image.size):
         return None
